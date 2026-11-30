@@ -28,3 +28,13 @@ Exit status is 0 when clean, 1 when a finding is reported, 2 on bad input.
 ```sh
 make validate
 ```
+
+`make validate` runs the unit tests, then lints `fixtures/`: `good.Dockerfile`
+must pass and every other fixture must be reported. Only the stdlib is used
+(Python 3.12), so there is nothing to install.
+
+## Limits
+
+- Matching is regex-based; an install hidden inside a script is not seen.
+- Only the first broad copy in a stage is tracked.
+- `pip install .` is ignored on purpose, since it needs the full source.
