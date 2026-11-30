@@ -10,6 +10,11 @@ class Instruction:
     args: str
 
 
+def _join(start: int, parts: list[str]) -> Instruction:
+    keyword, _, args = " ".join(p for p in parts if p).partition(" ")
+    return Instruction(start, keyword.upper(), args.strip())
+
+
 def parse(text: str) -> list[Instruction]:
     instructions: list[Instruction] = []
     pending: list[str] = []
@@ -24,10 +29,9 @@ def parse(text: str) -> list[Instruction]:
             pending.append(stripped[:-1].strip())
             continue
         pending.append(stripped)
-        keyword, _, args = " ".join(p for p in pending if p).partition(" ")
-        instructions.append(Instruction(start, keyword.upper(), args.strip()))
+        instructions.append(_join(start, pending))
         pending = []
+    # A trailing continuation with nothing after it is still an instruction.
     if pending:
-        keyword, _, args = " ".join(p for p in pending if p).partition(" ")
-        instructions.append(Instruction(start, keyword.upper(), args.strip()))
+        instructions.append(_join(start, pending))
     return instructions
